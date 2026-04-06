@@ -1,98 +1,134 @@
 # CNN Liveness Detection in Biometric Systems
 
-> **Master's Thesis** — Application of Convolutional Neural Networks (CNN) for Liveness Detection in Biometric Systems with Data Augmentation Techniques Against Spoofing Attacks
+> **Master's Thesis** — Application of Convolutional Neural Networks (CNN) for Liveness Detection in Biometric Systems with Data Augmentation Techniques Against Spoofing Attacks.
 
 ---
 
 ## 📋 Overview
 
-This project implements a CNN-based face liveness detection system to distinguish **genuine (live)** faces from **spoofed (fake)** presentations in biometric authentication pipelines. It explores how **data augmentation techniques** can improve model robustness against various spoofing attack vectors (printed photos, screen replays, 3D masks, etc.).
+This project implements a robust **Face Liveness Detection** (Anti-Spoofing) system using **ResNet-18**. The primary research focus is evaluating how domain-specific **data augmentation** (simulating moiré patterns, screen glare, and sensor noise) improves model generalization against sophisticated spoofing attacks like high-resolution screen replays and printed photo presentations.
 
 ## 🗂️ Project Structure
 
-```
+```text
 project00/
-├── configs/                  # Training & experiment configuration files
-├── dataset/
-│   ├── raw/                  # Original unprocessed dataset
-│   │   ├── real/             # Genuine face samples
-│   │   └── spoof/            # Spoofed face samples
-│   └── processed/            # Preprocessed & split dataset
-│       ├── train/            # Training set (real/ & spoof/)
-│       ├── val/              # Validation set (real/ & spoof/)
-│       └── test/             # Test set (real/ & spoof/)
-├── src/                      # Source code
-│   ├── data/                 # Dataset loading, preprocessing, augmentation
-│   ├── models/               # CNN architectures & model definitions
-│   ├── training/             # Training loops, callbacks, schedulers
-│   ├── evaluation/           # Metrics, evaluation scripts, visualization
-│   └── utils/                # Helper functions & utilities
-├── notebooks/                # Jupyter notebooks for EDA & experiments
-├── results/
-│   ├── figures/              # Plots, confusion matrices, ROC curves
-│   ├── logs/                 # TensorBoard logs & training logs
-│   └── checkpoints/          # Saved model weights
-├── requirements.txt          # Python dependencies
+├── dataset/                  # Prepared datasets (train/val/test)
+├── src/                      # Core Source Code
+│   ├── augmentation.py       # Albumentations pipelines (Moire, SunFlare, etc.)
+│   ├── preprocessing.py      # MTCNN face detection & cropping utilities
+│   ├── dataset.py            # PyTorch Dataset implementation
+│   ├── model.py              # ResNet-18 architecture with binary head
+│   ├── train.py              # Training script with augmentation modes
+│   ├── evaluate.py           # Evaluation script (AUC, EER, HTER, Confusion Matrix)
+│   ├── live_test.py          # Real-time webcam inference script
+│   ├── prepare_celeba.py     # CelebA-Spoof dataset sampling & partitioning
+│   └── compare_experiments.py # Script to visualize results across all modes
+├── experiments/
+│   └── run_all.sh            # Automation script for all augmentation experiments
+├── results/                  # Generated plots, logs, and checkpoints
+│   ├── checkpoints/          # Best model weights (.pth)
+│   ├── figures/              # Metrics visualization
+│   └── logs/                 # TensorBoard & console logs
+├── requirements.txt          # Project dependencies
 └── README.md
 ```
 
 ## 🛠️ Tech Stack
 
-| Category              | Library            | Purpose                                    |
-| --------------------- | ------------------ | ------------------------------------------ |
-| Deep Learning         | PyTorch            | Model training & inference                 |
-| Computer Vision       | OpenCV             | Image preprocessing & face detection       |
-| Data Augmentation     | Albumentations     | Advanced augmentation pipeline             |
-| Face Processing       | facenet-pytorch    | MTCNN face detection & FaceNet embeddings  |
-| ML Utilities          | scikit-learn       | Metrics, data splitting, classification    |
-| Visualization         | Matplotlib         | Plotting results & analysis                |
-| Experiment Tracking   | TensorBoard        | Training monitoring & comparison           |
-| Data Processing       | NumPy, Pandas      | Numerical computation & data management    |
+- **Deep Learning**: `PyTorch`, `torchvision`
+- **Computer Vision**: `OpenCV`, `MTCNN` (via `facenet-pytorch`)
+- **Data Augmentation**: `Albumentations`
+- **Metrics & Analysis**: `scikit-learn`, `Matplotlib`, `Seaborn`
+- **Monitoring**: `TensorBoard`
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-- Python 3.10+
-- CUDA-compatible GPU (recommended)
-
-### Installation
+### 1. Installation
 
 ```bash
 # Clone the repository
 git clone <repository-url>
 cd project00
 
-# Create virtual environment (recommended)
-python -m venv venv
-source venv/bin/activate      # Linux/Mac
-venv\Scripts\activate         # Windows
-
 # Install dependencies
 pip install -r requirements.txt
 ```
 
-### Quick Start
+### 2. Dataset Preparation (CelebA-Spoof)
+
+Sample a balanced and strictly partitioned subset (Train/Val/Test) from the CelebA-Spoof dataset:
 
 ```bash
-# 1. Place raw data in dataset/raw/{real,spoof}/
-# 2. Run preprocessing (coming in Phase 2)
-# 3. Train model (coming in Phase 3)
-# 4. Evaluate results (coming in Phase 4)
+python src/prepare_celeba.py \
+    --annotation  path/to/train_label.txt \
+    --celeba-root path/to/CelebA_Spoof/ \
+    --output-dir  dataset \
+    --n-train 700 --n-val 150 --n-test 500
 ```
 
-## 📊 Research Methodology
+### 3. Running Experiments
 
-1. **Data Collection** — Gather face images (real & spoof) from benchmark datasets
-2. **Preprocessing** — Face detection, alignment, and normalization via MTCNN
-3. **Data Augmentation** — Apply augmentation strategies to improve generalization
-4. **Model Training** — Train CNN architectures with cross-validation
-5. **Evaluation** — Assess performance using accuracy, precision, recall, F1, AUC-ROC, and EER
+The project supports four augmentation modes to study their impact:
 
-## 📝 License
+- `none`: Baseline (No augmentation).
+- `basic`: Standard geometric (flip, rotate) and colour transforms.
+- `advanced`: Domain-specific transforms (**Moiré effect**, **Screen grid**, **Sun flare**).
+- `combined`: Both basic and advanced transforms.
 
-This project is part of academic research for a Master's thesis.
+**Train all modes automatically:**
+
+```bash
+bash experiments/run_all.sh --epochs 30
+```
+
+**Manual Training:**
+
+```bash
+python src/train.py --aug_mode combined --epochs 30 --batch_size 32
+```
+
+## 📊 Evaluation & Results
+
+### Model Evaluation
+
+Generate detailed performance metrics (Accuracy, AUC, EER, HTER) and plots:
+
+```bash
+python src/evaluate.py --aug_mode combined --data_dir dataset
+```
+
+### Comparative Analysis
+
+Compare metrics across all trained modes to see the performance lift from advanced augmentations:
+
+```bash
+python src/compare_experiments.py
+```
+
+### Metrics Visualized
+
+The system automatically generates:
+
+- **ROC Curves** with EER (Equal Error Rate) calculation.
+- **Confusion Matrices** for detailed error analysis.
+- **Comparison Tables** saved as `.csv` for thesis documentation.
+
+## 📹 Real-Time Live Test
+
+Test the trained model using your webcam. The script performs real-time face detection (MTCNN) and liveness classification:
+
+```bash
+python src/live_test.py --model_path results/checkpoints/best_model_combined.pth
+```
+
+*Press **'q'** to exit the webcam feed.*
 
 ---
 
+## 📝 Research Methodology
+
+1. **Face Detection**: MTCNN is used to locate and crop faces, ensuring the model focuses on facial features rather than background noise.
+2. **Domain-Specific Augmentation**: Custom Albumentations simulate artefacts from **Replay Attacks** (Moiré interference) and **Print Attacks** (specular glare).
+3. **Metrics**: Performance is measured using **HTER** (Half Total Error Rate) and **AUC-ROC**, which are standard in liveness detection research.
+---
 *Built with PyTorch • Last updated: April 2026*
