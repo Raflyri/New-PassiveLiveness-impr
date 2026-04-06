@@ -1,0 +1,5 @@
+aug_mode,Accuracy,AUC,EER,HTER
+none,0.5,1.0,0.0,0.0
+basic,0.5,1.0,0.0,0.0
+advanced,1.0,1.0,0.0,0.0
+combined,1.0,1.0,0.0,0.0

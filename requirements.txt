@@ -1,0 +1,30 @@
+# ============================================================
+# CNN Liveness Detection - Dependencies
+# Master's Thesis: Application of CNN for Liveness Detection
+# in Biometric Systems with Data Augmentation Techniques
+# Against Spoofing Attacks
+# ============================================================
+
+# Deep Learning Framework
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Computer Vision
+opencv-python>=4.8.0
+
+# Data Augmentation
+albumentations>=1.3.0
+
+# Face Detection & Embedding
+facenet-pytorch>=2.5.0
+
+# Machine Learning Utilities
+scikit-learn>=1.3.0
+
+# Visualization & Monitoring
+matplotlib>=3.7.0
+tensorboard>=2.14.0
+
+# Data Processing
+numpy>=1.24.0
+pandas>=2.0.0

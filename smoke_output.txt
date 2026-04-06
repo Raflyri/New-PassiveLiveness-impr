@@ -1,0 +1,23 @@
+============================================================
+  PHASE 3: REAL DATA SMOKE TEST
+  DataLoader -> Model -> Loss -> Backward pass
+============================================================
+  Device:       cpu
+  Model params: 11,177,025
+  Data loaded:  40 total samples found in C:\Work\Thesis\02.CNN\implementation\project00\dataset\train
+
+  Iteration 1/2:
+    Batch shape:  [8, 3, 224, 224]
+    Labels:       [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+    Loss value:   0.994625
+    Loss is NaN:  False
+
+  Iteration 2/2:
+    Batch shape:  [8, 3, 224, 224]
+    Labels:       [0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0]
+    Loss value:   0.127964
+    Loss is NaN:  False
+
+============================================================
+  [PASS] Full pipeline works perfectly with actual data.
+============================================================
